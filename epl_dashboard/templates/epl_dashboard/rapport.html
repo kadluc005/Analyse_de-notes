@@ -1,0 +1,379 @@
+{% extends 'epl_dashboard/base.html' %} {% block title %}Analyse des notes - EPL
+Dashboard{% endblock %} {% block extra_style %}
+<style>
+  .ios-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-top: 10px;
+  }
+
+  .ios-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 8px;
+  }
+
+  .ios-header p {
+    font-size: 18px;
+    color: var(--ios-gray);
+    font-weight: 400;
+  }
+
+  .ios-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .ios-stat-card {
+    background-color: var(--ios-white);
+    border-radius: var(--ios-border-radius);
+    box-shadow: var(--ios-card-shadow);
+    padding: 20px;
+    transition: transform 0.2s ease;
+  }
+
+  .ios-stat-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .ios-stat-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .ios-stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    color: white;
+    font-size: 18px;
+  }
+
+  .ios-stat-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ios-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .ios-stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 4px;
+  }
+
+  .ios-stat-subtitle {
+    font-size: 14px;
+    color: var(--ios-gray);
+  }
+
+  .ios-section-header {
+    display: flex;
+    align-items: center;
+    margin: 40px 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .ios-section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background-color: var(--ios-blue);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+  }
+
+  .ios-section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .ios-table-container {
+    background-color: var(--ios-white);
+    border-radius: var(--ios-border-radius);
+    box-shadow: var(--ios-card-shadow);
+    overflow: hidden;
+    margin-bottom: 30px;
+  }
+
+  .ios-table-container table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .ios-table-container thead {
+    background-color: #f8f8f8;
+  }
+
+  .ios-table-container th {
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    color: #000;
+    font-size: 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .ios-table-container td {
+    padding: 16px;
+    font-size: 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .ios-table-container tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .ios-table-container tbody tr:hover {
+    background-color: rgba(0, 122, 255, 0.02);
+  }
+
+  .ios-action-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 30px 0;
+  }
+
+  .ios-button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ios-blue);
+    background-color: rgba(0, 122, 255, 0.1);
+    border: none;
+    border-radius: var(--ios-border-radius-small);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .ios-button-secondary:hover {
+    background-color: rgba(0, 122, 255, 0.15);
+  }
+
+  @media (max-width: 768px) {
+    .ios-header h1 {
+      font-size: 28px;
+    }
+
+    .ios-stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ios-table-container {
+      overflow-x: auto;
+    }
+
+    .ios-action-buttons {
+      flex-direction: column;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<!-- Header -->
+<header class="ios-header">
+  <h1>Rapport statistique des notes</h1>
+  <p>Analyse détaillée des performances académiques</p>
+</header>
+
+<!-- Action Buttons -->
+<div class="ios-action-buttons">
+  <a href="{% url 'graphes' %}" class="ios-button-secondary">
+    <i class="fas fa-chart-pie" style="margin-right: 8px"></i>
+    Voir les graphiques
+  </a>
+  <a href="{% url 'index' %}" class="ios-button-secondary">
+    <i class="fas fa-upload" style="margin-right: 8px"></i>
+    Nouveau fichier
+  </a>
+</div>
+
+<!-- Statistiques globales -->
+<div class="ios-section-header">
+  <div class="ios-section-icon">
+    <i class="fas fa-chart-line"></i>
+  </div>
+  <h2 class="ios-section-title">Statistiques globales</h2>
+</div>
+
+<div class="ios-stats-grid">
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-blue)">
+        <i class="fas fa-calculator"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Moyenne générale</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.moyenne }}</div>
+    <div class="ios-stat-subtitle">Score moyen de tous les étudiants</div>
+  </div>
+
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-purple)">
+        <i class="fas fa-sort-amount-up"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Médiane</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.mediane }}</div>
+    <div class="ios-stat-subtitle">Valeur centrale de la distribution</div>
+  </div>
+
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-orange)">
+        <i class="fas fa-expand-arrows-alt"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Écart-type</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.ecart_type }}</div>
+    <div class="ios-stat-subtitle">Dispersion des notes</div>
+  </div>
+
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-green)">
+        <i class="fas fa-arrow-up"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Note maximale</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.max }}</div>
+    <div class="ios-stat-subtitle">Meilleure note obtenue</div>
+  </div>
+  <!-- sem1 -->
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-green)">
+        <i class="fas fa-arrow-up"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Meilleur semestre</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.best_semester }}</div>
+    <div class="ios-stat-subtitle"></div>
+  </div>
+
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-red)">
+        <i class="fas fa-arrow-down"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Note minimale</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.min }}</div>
+    <div class="ios-stat-subtitle">Plus basse note obtenue</div>
+  </div>
+
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-green)">
+        <i class="fas fa-user-graduate"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Meilleur étudiant</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.best_student }}</div>
+    <div class="ios-stat-subtitle">Performance exceptionnelle</div>
+  </div>
+
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-red)">
+        <i class="fas fa-user-friends"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Étudiant à soutenir</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.worst_student }}</div>
+    <div class="ios-stat-subtitle">Besoin d'accompagnement</div>
+  </div>
+
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-green)">
+        <i class="fas fa-book"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Meilleure matière</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.best_subject }}</div>
+    <div class="ios-stat-subtitle">Matière avec les meilleurs résultats</div>
+  </div>
+
+  <div class="ios-stat-card">
+    <div class="ios-stat-header">
+      <div class="ios-stat-icon" style="background-color: var(--ios-orange)">
+        <i class="fas fa-book-reader"></i>
+      </div>
+      <div>
+        <div class="ios-stat-title">Matière à améliorer</div>
+      </div>
+    </div>
+    <div class="ios-stat-value">{{ stats_globales.worst_subject }}</div>
+    <div class="ios-stat-subtitle">Matière nécessitant attention</div>
+  </div>
+</div>
+
+<!-- Statistiques par étudiant -->
+<div class="ios-section-header">
+  <div class="ios-section-icon" style="background-color: var(--ios-blue)">
+    <i class="fas fa-users"></i>
+  </div>
+  <h2 class="ios-section-title">Statistiques par étudiant</h2>
+</div>
+
+<div class="ios-table-container">{{ stats_par_etudiant|safe }}</div>
+
+<!-- Statistiques par matière -->
+<div class="ios-section-header">
+  <div class="ios-section-icon" style="background-color: var(--ios-green)">
+    <i class="fas fa-book-open"></i>
+  </div>
+  <h2 class="ios-section-title">Statistiques par matière</h2>
+</div>
+
+<div class="ios-table-container">{{ stats_par_matiere|safe }}</div>
+
+<!-- Statistiques par enseignant -->
+<div class="ios-section-header">
+  <div class="ios-section-icon" style="background-color: var(--ios-purple)">
+    <i class="fas fa-chalkboard-teacher"></i>
+  </div>
+  <h2 class="ios-section-title">Statistiques par enseignant</h2>
+</div>
+
+<div class="ios-table-container">{{ stats_par_prof|safe }}</div>
+{% endblock %}

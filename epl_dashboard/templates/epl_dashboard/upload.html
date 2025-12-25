@@ -1,0 +1,341 @@
+{% extends 'epl_dashboard/base.html' %}
+
+{% block title %}Importer CSV - EPL Dashboard{% endblock %}
+
+{% block extra_style %}
+<style>
+    .ios-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-top: 10px;
+    }
+
+    .ios-header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 8px;
+    }
+
+    .ios-header p {
+        font-size: 18px;
+        color: var(--ios-gray);
+        font-weight: 400;
+    }
+
+    .ios-card {
+        background-color: var(--ios-white);
+        border-radius: var(--ios-border-radius);
+        box-shadow: var(--ios-card-shadow);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .ios-card-header {
+        padding: 24px 24px 8px;
+    }
+
+    .ios-card-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 6px;
+    }
+
+    .ios-card-subtitle {
+        font-size: 15px;
+        color: var(--ios-gray);
+    }
+
+    .ios-card-body {
+        padding: 0 24px 24px;
+    }
+
+    .ios-form-group {
+        margin-bottom: 20px;
+    }
+
+    .ios-form-label {
+        display: block;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #000;
+    }
+
+    .ios-form-hint {
+        font-size: 13px;
+        color: var(--ios-gray);
+        margin-top: 4px;
+    }
+
+    .ios-file-upload {
+        position: relative;
+        border: 2px dashed #d1d1d6;
+        border-radius: var(--ios-border-radius-small);
+        padding: 40px 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        background-color: #fbfbfd;
+        cursor: pointer;
+    }
+
+    .ios-file-upload:hover {
+        border-color: var(--ios-blue);
+        background-color: rgba(0, 122, 255, 0.02);
+    }
+
+    .ios-file-upload-icon {
+        font-size: 48px;
+        color: var(--ios-blue);
+        margin-bottom: 16px;
+    }
+
+    .ios-file-upload-text {
+        font-size: 16px;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: #000;
+    }
+
+    .ios-file-upload-subtext {
+        font-size: 14px;
+        color: var(--ios-gray);
+    }
+
+    .ios-file-input {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .ios-file-selected {
+        display: none;
+        margin-top: 16px;
+        padding: 12px;
+        background-color: rgba(0, 122, 255, 0.08);
+        border-radius: var(--ios-border-radius-small);
+        font-size: 14px;
+    }
+
+    .ios-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 16px;
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--ios-white);
+        background-color: var(--ios-blue);
+        border: none;
+        border-radius: var(--ios-border-radius-small);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .ios-button:hover {
+        background-color: #0056cc;
+        transform: translateY(-1px);
+    }
+
+    .ios-button:active {
+        transform: translateY(0);
+    }
+
+    .ios-button-icon {
+        margin-right: 8px;
+        font-size: 18px;
+    }
+
+    .ios-list {
+        list-style-type: none;
+    }
+
+    .ios-list-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        padding-left: 4px;
+    }
+
+    .ios-list-bullet {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        background-color: var(--ios-blue);
+        color: white;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 12px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    @media (max-width: 768px) {
+        .ios-header h1 {
+            font-size: 28px;
+        }
+
+        .ios-card-header,
+        .ios-card-body {
+            padding: 20px 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<header class="ios-header">
+    <h1>Importer un fichier CSV</h1>
+    <p>Importez vos données en toute simplicité</p>
+</header>
+
+<!-- Carte principale -->
+<div class="ios-card">
+    <div class="ios-card-header">
+        <h2 class="ios-card-title">Prêt à importer vos données</h2>
+        <p class="ios-card-subtitle">Sélectionnez votre fichier CSV ci-dessous pour commencer</p>
+    </div>
+
+    <div class="ios-card-body">
+        <form method="post" enctype="multipart/form-data" id="uploadForm">
+            {% csrf_token %}
+
+            <div class="ios-form-group">
+                <label class="ios-form-label">Fichier CSV</label>
+
+                <div class="ios-file-upload" id="fileUploadArea">
+                    <div class="ios-file-upload-icon">
+                        <i class="fas fa-file-csv"></i>
+                    </div>
+                    <div class="ios-file-upload-text">
+                        Glissez-déposez ou cliquez pour sélectionner
+                    </div>
+                    <div class="ios-file-upload-subtext">
+                        Formats acceptés : .csv
+                    </div>
+                    <input
+                        type="file"
+                        class="ios-file-input"
+                        id="id_csv_file"
+                        name="csv_file"
+                        accept=".csv"
+                        required
+                    />
+                </div>
+
+                <div class="ios-file-selected" id="fileSelected">
+                    <i class="fas fa-check-circle" style="color: #34c759; margin-right: 8px"></i>
+                    <span id="fileName">Aucun fichier sélectionné</span>
+                </div>
+
+                <p class="ios-form-hint">
+                    Assurez-vous que votre fichier CSV respecte le format requis.
+                </p>
+            </div>
+
+            <button type="submit" class="ios-button" id="submitButton">
+                <i class="fas fa-upload ios-button-icon"></i>
+                Importer le CSV
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Carte d'instructions -->
+<div class="ios-card">
+    <div class="ios-card-header">
+        <h2 class="ios-card-title">Instructions d'importation</h2>
+        <p class="ios-card-subtitle">Pour assurer un import réussi</p>
+    </div>
+
+    <div class="ios-card-body">
+        <ul class="ios-list">
+            <li class="ios-list-item">
+                <div class="ios-list-bullet">1</div>
+                <div>Le fichier doit être au format CSV (valeurs séparées par des virgules)</div>
+            </li>
+            <li class="ios-list-item">
+                <div class="ios-list-bullet">2</div>
+                <div>La première ligne doit contenir les en-têtes : nom, matiere, note, enseignant</div>
+            </li>
+            <li class="ios-list-item">
+                <div class="ios-list-bullet">3</div>
+                <div>Assurez-vous que les notes sont des valeurs numériques</div>
+            </li>
+            <li class="ios-list-item">
+                <div class="ios-list-bullet">4</div>
+                <div>Évitez les caractères spéciaux dans les en-têtes</div>
+            </li>
+            <li class="ios-list-item">
+                <div class="ios-list-bullet">5</div>
+                <div>Vérifiez que toutes les lignes ont le même nombre de colonnes</div>
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+// Gestion de l'affichage du fichier sélectionné
+document.getElementById('id_csv_file').addEventListener('change', function(e) {
+    const fileSelectedDiv = document.getElementById('fileSelected');
+    const fileNameSpan = document.getElementById('fileName');
+    const submitButton = document.getElementById('submitButton');
+
+    if (this.files.length > 0) {
+        const fileName = this.files[0].name;
+        fileNameSpan.textContent = fileName;
+        fileSelectedDiv.style.display = 'block';
+        submitButton.style.display = 'flex';
+    } else {
+        fileSelectedDiv.style.display = 'none';
+    }
+});
+
+// Drag and drop
+const fileUploadArea = document.getElementById('fileUploadArea');
+const fileInput = document.getElementById('id_csv_file');
+
+fileUploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    fileUploadArea.style.borderColor = 'var(--ios-blue)';
+    fileUploadArea.style.backgroundColor = 'rgba(0, 122, 255, 0.05)';
+});
+
+fileUploadArea.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    fileUploadArea.style.borderColor = '#D1D1D6';
+    fileUploadArea.style.backgroundColor = '#FBFBFD';
+});
+
+fileUploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    fileUploadArea.style.borderColor = '#D1D1D6';
+    fileUploadArea.style.backgroundColor = '#FBFBFD';
+
+    if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        const event = new Event('change', { bubbles: true });
+        fileInput.dispatchEvent(event);
+    }
+});
+
+// Animation de chargement
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    const submitButton = document.getElementById('submitButton');
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin ios-button-icon"></i> Import en cours...';
+    submitButton.disabled = true;
+    submitButton.style.opacity = '0.7';
+});
+{% endblock %}

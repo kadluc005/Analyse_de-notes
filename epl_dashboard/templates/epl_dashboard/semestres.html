@@ -1,0 +1,283 @@
+{% extends 'epl_dashboard/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Analyse par semestre - EPL Dashboard{% endblock %}
+
+{% block extra_style %}
+<style>
+    .ios-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-top: 10px;
+    }
+
+    .ios-header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 8px;
+    }
+
+    .ios-header p {
+        font-size: 18px;
+        color: var(--ios-gray);
+        font-weight: 400;
+    }
+
+    .ios-graph-card {
+        background-color: var(--ios-white);
+        border-radius: var(--ios-border-radius);
+        box-shadow: var(--ios-card-shadow);
+        padding: 24px;
+        margin-bottom: 30px;
+    }
+
+    .ios-graph-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .ios-graph-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 14px;
+        color: white;
+        font-size: 20px;
+    }
+
+    .ios-graph-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 4px;
+    }
+
+    .ios-graph-subtitle {
+        font-size: 14px;
+        color: var(--ios-gray);
+    }
+
+    .ios-table-container {
+        background-color: var(--ios-white);
+        border-radius: var(--ios-border-radius);
+        box-shadow: var(--ios-card-shadow);
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .ios-table-container table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .ios-table-container thead {
+        background-color: #F8F8F8;
+    }
+
+    .ios-table-container th {
+        padding: 16px;
+        text-align: left;
+        font-weight: 600;
+        color: #000;
+        font-size: 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .ios-table-container td {
+        padding: 16px;
+        font-size: 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .ios-table-container tbody tr:hover {
+        background-color: rgba(0, 122, 255, 0.02);
+    }
+
+    .ios-section-header {
+        display: flex;
+        align-items: center;
+        margin: 40px 0 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .ios-section-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background-color: var(--ios-blue);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+    }
+
+    .ios-section-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #000;
+    }
+
+    .semestre-tabs {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .semestre-tab {
+        padding: 12px 24px;
+        border-radius: 10px;
+        background-color: rgba(0, 122, 255, 0.1);
+        color: var(--ios-blue);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+    }
+
+    .semestre-tab:hover {
+        background-color: rgba(0, 122, 255, 0.15);
+    }
+
+    .semestre-tab.active {
+        background-color: var(--ios-blue);
+        color: white;
+    }
+
+    .semestre-content {
+        display: none;
+    }
+
+    .semestre-content.active {
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .ios-header h1 {
+            font-size: 28px;
+        }
+
+        .semestre-tabs {
+            flex-direction: column;
+        }
+
+        .semestre-tab {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<header class="ios-header">
+    <h1>Analyse par semestre</h1>
+    <p>Performance détaillée par période académique</p>
+</header>
+
+<!-- Statistiques globales des semestres -->
+<div class="ios-section-header">
+    <div class="ios-section-icon">
+        <i class="fas fa-chart-line"></i>
+    </div>
+    <h2 class="ios-section-title">Vue d'ensemble des semestres</h2>
+</div>
+
+<div class="ios-table-container">
+    {{ stats_par_semestre|safe }}
+</div>
+
+<!-- Graphique comparaison -->
+<div class="ios-graph-card">
+    <div class="ios-graph-header">
+        <div class="ios-graph-icon" style="background: linear-gradient(135deg, var(--ios-blue), var(--ios-purple));">
+            <i class="fas fa-chart-bar"></i>
+        </div>
+        <div>
+            <h2 class="ios-graph-title">Comparaison des moyennes</h2>
+            <p class="ios-graph-subtitle">Performance moyenne par semestre</p>
+        </div>
+    </div>
+    {{ semestre_bar|safe }}
+</div>
+
+<!-- Distribution -->
+<div class="ios-graph-card">
+    <div class="ios-graph-header">
+        <div class="ios-graph-icon" style="background: linear-gradient(135deg, var(--ios-green), var(--ios-blue));">
+            <i class="fas fa-box"></i>
+        </div>
+        <div>
+            <h2 class="ios-graph-title">Distribution des notes</h2>
+            <p class="ios-graph-subtitle">Répartition par semestre</p>
+        </div>
+    </div>
+    {{ semestre_box|safe }}
+</div>
+
+<!-- Détails par semestre -->
+<div class="ios-section-header">
+    <div class="ios-section-icon" style="background-color: var(--ios-purple);">
+        <i class="fas fa-list-ul"></i>
+    </div>
+    <h2 class="ios-section-title">Détails par semestre</h2>
+</div>
+
+<!-- Onglets -->
+<div class="semestre-tabs">
+    {% for semestre in semestres_list %}
+    <div class="semestre-tab {% if forloop.first %}active{% endif %}" onclick="showSemestre('sem{{ semestre }}')">
+        Semestre {{ semestre }}
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Contenu des onglets -->
+{% for semestre in semestres_list %}
+<div id="sem{{ semestre }}" class="semestre-content {% if forloop.first %}active{% endif %}">
+    <div class="ios-graph-card">
+        <div class="ios-graph-header">
+            <div class="ios-graph-icon" style="background-color: var(--ios-orange);">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <div>
+                <h2 class="ios-graph-title">Matières du semestre {{ semestre }}</h2>
+                <p class="ios-graph-subtitle">Performance par matière</p>
+            </div>
+        </div>
+        <div class="ios-table-container">
+            {{ matieres_par_semestre|get_item:semestre|safe }}
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block extra_script %}
+function showSemestre(semestreId) {
+    // Masquer tous les contenus
+    document.querySelectorAll('.semestre-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    
+    // Désactiver tous les onglets
+    document.querySelectorAll('.semestre-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Activer le contenu sélectionné
+    document.getElementById(semestreId).classList.add('active');
+    
+    // Activer l'onglet cliqué
+    event.target.classList.add('active');
+}
+{% endblock %}

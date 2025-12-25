@@ -1,0 +1,353 @@
+{% extends 'epl_dashboard/base.html' %}
+
+{% block title %}Analyse par professeur - EPL Dashboard{% endblock %}
+
+{% block extra_style %}
+<style>
+    .ios-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-top: 10px;
+    }
+
+    .ios-header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 8px;
+    }
+
+    .ios-header p {
+        font-size: 18px;
+        color: var(--ios-gray);
+        font-weight: 400;
+    }
+
+    .ios-graph-card {
+        background-color: var(--ios-white);
+        border-radius: var(--ios-border-radius);
+        box-shadow: var(--ios-card-shadow);
+        padding: 24px;
+        margin-bottom: 30px;
+    }
+
+    .ios-graph-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .ios-graph-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 14px;
+        color: white;
+        font-size: 20px;
+    }
+
+    .ios-graph-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 4px;
+    }
+
+    .ios-graph-subtitle {
+        font-size: 14px;
+        color: var(--ios-gray);
+    }
+
+    .ios-table-container {
+        background-color: var(--ios-white);
+        border-radius: var(--ios-border-radius);
+        box-shadow: var(--ios-card-shadow);
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .ios-table-container table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .ios-table-container thead {
+        background-color: #F8F8F8;
+    }
+
+    .ios-table-container th {
+        padding: 16px;
+        text-align: left;
+        font-weight: 600;
+        color: #000;
+        font-size: 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .ios-table-container td {
+        padding: 16px;
+        font-size: 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .ios-section-header {
+        display: flex;
+        align-items: center;
+        margin: 40px 0 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .ios-section-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+    }
+
+    .ios-section-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #000;
+    }
+
+    .prof-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 24px;
+        margin-top: 20px;
+    }
+
+    .prof-detail-card {
+        background-color: var(--ios-white);
+        border-radius: var(--ios-border-radius);
+        box-shadow: var(--ios-card-shadow);
+        padding: 24px;
+        transition: transform 0.2s ease;
+    }
+
+    .prof-detail-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .prof-detail-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid rgba(175, 82, 222, 0.1);
+    }
+
+    .prof-detail-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--ios-purple), var(--ios-blue));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 14px;
+        font-size: 22px;
+    }
+
+    .prof-detail-info {
+        flex: 1;
+    }
+
+    .prof-detail-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 4px;
+    }
+
+    .prof-detail-subtitle {
+        font-size: 14px;
+        color: var(--ios-gray);
+    }
+
+    .prof-stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .prof-stat-item {
+        background-color: rgba(175, 82, 222, 0.05);
+        padding: 14px;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .prof-stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--ios-purple);
+        display: block;
+    }
+
+    .prof-stat-label {
+        font-size: 12px;
+        color: var(--ios-gray);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 4px;
+    }
+
+    .prof-matieres {
+        margin-top: 16px;
+    }
+
+    .prof-matieres-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ios-gray);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .prof-matiere-tag {
+        display: inline-block;
+        padding: 6px 12px;
+        background: linear-gradient(135deg, rgba(0, 122, 255, 0.1), rgba(175, 82, 222, 0.1));
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ios-blue);
+        margin: 4px;
+    }
+
+    .prof-detail-table {
+        margin-top: 20px;
+    }
+
+    .prof-detail-table-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #000;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    @media (max-width: 768px) {
+        .ios-header h1 {
+            font-size: 28px;
+        }
+
+        .prof-detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .prof-stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<header class="ios-header">
+    <h1>Analyse par professeur</h1>
+    <p>Performance détaillée par enseignant</p>
+</header>
+
+<!-- Vue d'ensemble -->
+<div class="ios-section-header">
+    <div class="ios-section-icon" style="background-color: var(--ios-purple);">
+        <i class="fas fa-chart-line"></i>
+    </div>
+    <h2 class="ios-section-title">Vue d'ensemble des enseignants</h2>
+</div>
+
+<div class="ios-table-container">
+    {{ stats_profs|safe }}
+</div>
+
+<!-- Graphique comparaison -->
+<div class="ios-graph-card">
+    <div class="ios-graph-header">
+        <div class="ios-graph-icon" style="background: linear-gradient(135deg, var(--ios-orange), var(--ios-red));">
+            <i class="fas fa-chart-bar"></i>
+        </div>
+        <div>
+            <h2 class="ios-graph-title">Comparaison des moyennes</h2>
+            <p class="ios-graph-subtitle">Performance moyenne par enseignant</p>
+        </div>
+    </div>
+    {{ prof_bar|safe }}
+</div>
+
+<!-- Distribution -->
+<div class="ios-graph-card">
+    <div class="ios-graph-header">
+        <div class="ios-graph-icon" style="background: linear-gradient(135deg, var(--ios-blue), var(--ios-purple));">
+            <i class="fas fa-box"></i>
+        </div>
+        <div>
+            <h2 class="ios-graph-title">Distribution des notes</h2>
+            <p class="ios-graph-subtitle">Répartition par enseignant</p>
+        </div>
+    </div>
+    {{ prof_box|safe }}
+</div>
+
+<!-- Détails par professeur -->
+<div class="ios-section-header">
+    <div class="ios-section-icon" style="background-color: var(--ios-green);">
+        <i class="fas fa-user-graduate"></i>
+    </div>
+    <h2 class="ios-section-title">Profils détaillés</h2>
+</div>
+
+<div class="prof-detail-grid">
+    {% for prof, details in details_profs.items %}
+    <div class="prof-detail-card">
+        <div class="prof-detail-header">
+            <div class="prof-detail-icon">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <div class="prof-detail-info">
+                <div class="prof-detail-name">{{ prof }}</div>
+                <div class="prof-detail-subtitle">Enseignant</div>
+            </div>
+        </div>
+
+        <div class="prof-stats-grid">
+            <div class="prof-stat-item">
+                <span class="prof-stat-value">{{ details.nb_etudiants }}</span>
+                <span class="prof-stat-label">Étudiants</span>
+            </div>
+        </div>
+
+
+        {% if details.stats_matieres %}
+        <div class="prof-detail-table">
+            <div class="prof-detail-table-title">
+                <i class="fas fa-chart-pie" style="color: var(--ios-purple);"></i>
+                Statistiques par matière
+            </div>
+            <div class="ios-table-container" style="box-shadow: none; border: 1px solid rgba(0, 0, 0, 0.05);">
+                {{ details.stats_matieres|safe }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

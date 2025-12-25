@@ -1,0 +1,237 @@
+{% extends 'epl_dashboard/base.html' %} {% block title %}Graphiques - EPL
+Dashboard{% endblock %} {% block extra_style %}
+<style>
+  .ios-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-top: 10px;
+  }
+
+  .ios-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 8px;
+  }
+
+  .ios-header p {
+    font-size: 18px;
+    color: var(--ios-gray);
+    font-weight: 400;
+  }
+
+  .ios-graph-card {
+    background-color: var(--ios-white);
+    border-radius: var(--ios-border-radius);
+    box-shadow: var(--ios-card-shadow);
+    padding: 24px;
+    margin-bottom: 30px;
+    overflow: hidden;
+  }
+
+  .ios-graph-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .ios-graph-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+    color: white;
+    font-size: 20px;
+  }
+
+  .ios-graph-title-container {
+    flex: 1;
+  }
+
+  .ios-graph-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 4px;
+  }
+
+  .ios-graph-subtitle {
+    font-size: 14px;
+    color: var(--ios-gray);
+  }
+
+  .ios-graph-content {
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ios-action-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 30px 0;
+  }
+
+  .ios-button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ios-blue);
+    background-color: rgba(0, 122, 255, 0.1);
+    border: none;
+    border-radius: var(--ios-border-radius-small);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .ios-button-secondary:hover {
+    background-color: rgba(0, 122, 255, 0.15);
+  }
+
+  .ios-info-box {
+    background: linear-gradient(
+      135deg,
+      rgba(0, 122, 255, 0.05),
+      rgba(175, 82, 222, 0.05)
+    );
+    border-left: 4px solid var(--ios-blue);
+    padding: 20px;
+    border-radius: var(--ios-border-radius-small);
+    margin-bottom: 30px;
+  }
+
+  .ios-info-box-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ios-info-box-text {
+    font-size: 14px;
+    color: var(--ios-gray-dark);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    .ios-header h1 {
+      font-size: 28px;
+    }
+
+    .ios-graph-card {
+      padding: 16px;
+    }
+
+    .ios-graph-content {
+      min-height: 300px;
+    }
+
+    .ios-action-buttons {
+      flex-direction: column;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<!-- Header -->
+<header class="ios-header">
+  <h1>Visualisation des notes</h1>
+  <p>Graphiques interactifs pour une analyse visuelle</p>
+</header>
+
+<!-- Info Box -->
+<div class="ios-info-box">
+  <div class="ios-info-box-title">
+    <i class="fas fa-info-circle" style="color: var(--ios-blue)"></i>
+    Conseil d'utilisation
+  </div>
+  <div class="ios-info-box-text">
+    Les graphiques sont interactifs : survolez les éléments avec votre souris,
+    zoomez et explorez les données en détail.
+  </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="ios-action-buttons">
+  <a href="{% url 'analyze' %}" class="ios-button-secondary">
+    <i class="fas fa-chart-bar" style="margin-right: 8px"></i>
+    Voir les statistiques
+  </a>
+  <a href="{% url 'index' %}" class="ios-button-secondary">
+    <i class="fas fa-upload" style="margin-right: 8px"></i>
+    Nouveau fichier
+  </a>
+</div>
+
+<!-- Graph 1: Distribution des notes -->
+<div class="ios-graph-card">
+  <div class="ios-graph-header">
+    <div
+      class="ios-graph-icon"
+      style="
+        background: linear-gradient(135deg, var(--ios-blue), var(--ios-purple));
+      "
+    >
+      <i class="fas fa-chart-bar"></i>
+    </div>
+    <div class="ios-graph-title-container">
+      <h2 class="ios-graph-title">Distribution des notes</h2>
+      <p class="ios-graph-subtitle">Histogramme de répartition générale</p>
+    </div>
+  </div>
+  <div class="ios-graph-content">{{ histogram|safe }}</div>
+</div>
+
+<!-- Graph 2: Boxplot par matière -->
+<div class="ios-graph-card">
+  <div class="ios-graph-header">
+    <div
+      class="ios-graph-icon"
+      style="
+        background: linear-gradient(135deg, var(--ios-green), var(--ios-blue));
+      "
+    >
+      <i class="fas fa-box"></i>
+    </div>
+    <div class="ios-graph-title-container">
+      <h2 class="ios-graph-title">Répartition des notes par matière</h2>
+      <p class="ios-graph-subtitle">Analyse de la dispersion par discipline</p>
+    </div>
+  </div>
+  <div class="ios-graph-content">{{ boxplot|safe }}</div>
+</div>
+
+<!-- Graph 3: Moyenne par enseignant -->
+<div class="ios-graph-card">
+  <div class="ios-graph-header">
+    <div
+      class="ios-graph-icon"
+      style="
+        background: linear-gradient(135deg, var(--ios-orange), var(--ios-red));
+      "
+    >
+      <i class="fas fa-chart-line"></i>
+    </div>
+    <div class="ios-graph-title-container">
+      <h2 class="ios-graph-title">Moyenne des notes par enseignant</h2>
+      <p class="ios-graph-subtitle">
+        Comparaison des performances par professeur
+      </p>
+    </div>
+  </div>
+  <div class="ios-graph-content">{{ barplot|safe }}</div>
+</div>
+{% endblock %}
